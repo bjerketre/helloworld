@@ -6,6 +6,41 @@
   <img src="photo.jpg" alt="Bilde"></head>
   <body>
     <h1>hei verden!</h1>
+    <h2>Newest event</h2>
+<div id="event">Loading...</div>
+
+<script>
+  fetch("https://joinr-sit.sio.no/api/public/events?lang=no")
+    .then(response => response.json())
+    .then(events => {
+      // Sort so the most recently updated event comes first
+      events.sort((a, b) => new Date(b.lastUpdated) - new Date(a.lastUpdated));
+      const e = events[0];
+
+      // Single events have one date, recurring events have a list
+      const start = Array.isArray(e.date) ? e.date[0].startDateTime : e.date.startDateTime;
+      const when = new Date(start).toLocaleString("nb-NO");
+
+      const box = document.getElementById("event");
+      box.innerHTML = "";
+
+      const title = document.createElement("h3");
+      title.textContent = e.title;
+
+      const info = document.createElement("p");
+      info.textContent = when + " – " + e.address;
+
+      const link = document.createElement("a");
+      link.href = e.url;
+      link.textContent = "Read more";
+
+      box.append(title, info, link);
+    })
+    .catch(error => {
+      document.getElementById("event").textContent = "Could not load the event.";
+      console.error(error);
+    });
+</script>
     <p>Her lærer vi.</p>
   </body>
 </html>
